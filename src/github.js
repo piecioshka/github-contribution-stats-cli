@@ -1,3 +1,10 @@
+const {
+    FOREVER,
+    getDefaultTtlHours,
+    readCache,
+    writeCache
+} = require('./cache');
+
 const CONTRIBUTIONS_URL = 'https://github.com/users/{login}/contributions';
 const USER_API_URL = 'https://api.github.com/users/{login}';
 const USER_AGENT = 'github-contribution-stats-cli';
@@ -110,21 +117,34 @@ function cropToRange(contributions, from, to) {
     return contributions.filter(({ date }) => date >= from && date <= to);
 }
 
-async function fetchText(url) {
+async function fetchText(url, ttlHours = getDefaultTtlHours()) {
+    const cached = readCache(url, ttlHours);
+    if (cached !== null) {
+        return cached;
+    }
+
     const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
 
     if (response.status === 404) {
         throw new Error('USER_NOT_FOUND');
     }
+    if (response.status === 429) {
+        const retryAfter = response.headers && response.headers.get('retry-after');
+        const error = new Error('RATE_LIMITED');
+        error.retryAfter = retryAfter ? Number(retryAfter) : null;
+        throw error;
+    }
     if (!response.ok) {
         throw new Error(`CANNOT_FETCH_DATA (HTTP ${response.status})`);
     }
-    return response.text();
+    const body = await response.text();
+    writeCache(url, body);
+    return body;
 }
 
-async function fetchCalendar(login, query = '') {
+async function fetchCalendar(login, query = '', ttlHours = undefined) {
     const url = CONTRIBUTIONS_URL.replace('{login}', encodeURIComponent(login));
-    const contributions = parseCalendar(await fetchText(url + query));
+    const contributions = parseCalendar(await fetchText(url + query, ttlHours));
 
     if (contributions.length === 0) {
         throw new Error(
@@ -134,15 +154,18 @@ async function fetchCalendar(login, query = '') {
     return contributions;
 }
 
-function fetchYear(login, year) {
-    return fetchCalendar(login, `?from=${year}-01-01&to=${year}-12-31`);
+function fetchYear(login, year, currentYear) {
+    // Past years do not change any more, so they are cached forever.
+    const ttlHours = year < currentYear ? FOREVER : undefined;
+    const query = `?from=${year}-01-01&to=${year}-12-31`;
+    return fetchCalendar(login, query, ttlHours);
 }
 
 async function fetchAccountCreatedAt(login) {
     const url = USER_API_URL.replace('{login}', encodeURIComponent(login));
     try {
-        const user = JSON.parse(await fetchText(url));
-        return typeof user.created_at === 'string'
+        const user = JSON.parse(await fetchText(url, FOREVER));
+        return user && typeof user.created_at === 'string'
             ? user.created_at.slice(0, 10)
             : null;
     } catch {
@@ -172,7 +195,7 @@ async function fetchAllTime(login, today) {
     const currentYear = Number(today.slice(0, 4));
     const years = range(firstYear, currentYear);
     const calendars = await mapInBatches(
-        years, PARALLEL_REQUESTS, (year) => fetchYear(login, year)
+        years, PARALLEL_REQUESTS, (year) => fetchYear(login, year, currentYear)
     );
     const all = calendars.flat();
     const from = createdAt || all.find((day) => day.count > 0)?.date || today;

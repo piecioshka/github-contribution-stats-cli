@@ -26,6 +26,10 @@ const HTML = [
 const YEAR_URL = 'https://github.com/users/piecioshka/contributions';
 
 describe('github', () => {
+    beforeAll(() => {
+        process.env.NO_CACHE = 'true';
+    });
+
     afterEach(() => {
         jest.restoreAllMocks();
     });
@@ -65,6 +69,16 @@ describe('github', () => {
     test('fetchStats throws USER_NOT_FOUND on 404', async () => {
         jest.spyOn(global, 'fetch').mockResolvedValue({ status: 404, ok: false });
         await expect(fetchStats('nobody')).rejects.toThrow('USER_NOT_FOUND');
+    });
+
+    test('fetchStats reports rate limiting with Retry-After', async () => {
+        jest.spyOn(global, 'fetch').mockResolvedValue({
+            status: 429,
+            ok: false,
+            headers: new Headers({ 'retry-after': '120' })
+        });
+        await expect(fetchStats('piecioshka'))
+            .rejects.toMatchObject({ message: 'RATE_LIMITED', retryAfter: 120 });
     });
 
     test('fetchStats throws when markup cannot be parsed', async () => {

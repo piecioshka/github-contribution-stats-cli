@@ -19,10 +19,10 @@ const EXIT_FAILURE = 1;
 const EXIT_USAGE = 2;
 
 const argv = minimist(process.argv.slice(2), {
-    boolean: ['help', 'version', 'color'],
+    boolean: ['help', 'version', 'color', 'cache'],
     string: ['days'],
     alias: { d: 'days', h: 'help', v: 'version' },
-    default: { color: true }
+    default: { color: true, cache: true }
 });
 
 function showHelp() {
@@ -34,8 +34,14 @@ streaks, the busiest day and totals for last year, this year and all time.
 Options:
   -d, --days <n>  Number of recent days in the bar chart (default: ${DEFAULT_DAYS})
   --no-color      Disable colors (also: NO_COLOR environment variable)
+  --no-cache      Fetch fresh data from GitHub (also: NO_CACHE=true)
   -v, --version   Show version number
   -h, --help      Show this help
+
+Cache:
+  Responses are cached in $XDG_CACHE_HOME/github-contribution-stats
+  (default: ~/.cache/github-contribution-stats). Past years are kept
+  forever, everything else for CACHE_TTL_HOURS (default: 1, 0 = forever).
 
 Examples:
   github-contribution-stats piecioshka
@@ -53,6 +59,10 @@ function parseDays(value) {
 function describeError(err, login) {
     if (err.message === 'USER_NOT_FOUND') {
         return `user "${login}" not found on GitHub`;
+    }
+    if (err.message === 'RATE_LIMITED') {
+        const wait = err.retryAfter ? ` in ${err.retryAfter} s` : ' later';
+        return `GitHub rate limit reached (HTTP 429), try again${wait}`;
     }
     if (err.message === 'fetch failed') {
         const cause = err.cause && err.cause.code ? ` (${err.cause.code})` : '';
@@ -91,6 +101,9 @@ function exitQuietlyOnClosedPipe() {
 async function main() {
     exitQuietlyOnClosedPipe();
     setColorEnabled(argv.color);
+    if (!argv.cache) {
+        process.env.NO_CACHE = 'true';
+    }
     const login = String(argv._[0] || '');
     const days = parseDays(argv.days);
 
