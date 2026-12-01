@@ -1,25 +1,21 @@
 Output demo/github-contribution-stats.gif
 
-Require github-contribution-stats
-
 Set Shell "bash"
-Set Framerate 60
-Set FontSize 12
-Set Width 800
-Set Height 400
+Set Framerate 30
+Set FontSize 14
+Set Width 900
+Set Height 520
 Set Padding 20
 Set Margin 5
 Set MarginFill "#212830"
 Set BorderRadius 10
 
 Hide
-Type 'cd /tmp/github-contribution-stats-demo && clear' Enter
+Type 'alias github-contribution-stats="node $PWD/bin/cli.js" && export FORCE_COLOR=1 && clear' Enter
 Show
 
-Enter Enter Type "# read GitHub contribution stats and streaks for a user" Sleep 200ms Enter Enter
-Wait Sleep 800ms
+Type "# GitHub contributions and streaks of a user" Sleep 300ms Enter
+Sleep 500ms
 
-Type "github-contribution-stats --help" Sleep 200ms Enter
-Wait Sleep 2500ms
-
-Sleep 3s
+Type "github-contribution-stats piecioshka -d 14" Sleep 300ms Enter
+Sleep 6s

@@ -1,39 +1,54 @@
-# github-contribution-stats-cli
+# github-contribution-stats-cli 🔨
 
-[![cli-available](https://badgen.net/static/cli/available/?icon=terminal)](#cli) [![node version](https://img.shields.io/node/v/github-contribution-stats-cli.svg)](https://www.npmjs.com/package/github-contribution-stats-cli) [![npm version](https://badge.fury.io/js/github-contribution-stats-cli.svg)](https://badge.fury.io/js/github-contribution-stats-cli) [![downloads count](https://img.shields.io/npm/dt/github-contribution-stats-cli.svg)](https://www.npmjs.com/~piecioshka) [![size](https://packagephobia.com/badge?p=github-contribution-stats-cli)](https://packagephobia.com/result?p=github-contribution-stats-cli) [![license](https://img.shields.io/npm/l/github-contribution-stats-cli.svg)](https://piecioshka.mit-license.org) [![github-ci](https://github.com/piecioshka/github-contribution-stats-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/piecioshka/github-contribution-stats-cli/actions/workflows/ci.yml)
+<!-- prettier-ignore-start -->
+[![cli-available](https://badgen.net/static/cli/available/?icon=terminal)](#usage-)
+[![license](https://badgen.net/github/license/piecioshka/github-contribution-stats-cli)](https://piecioshka.mit-license.org)
+[![github-ci](https://github.com/piecioshka/github-contribution-stats-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/piecioshka/github-contribution-stats-cli/actions/workflows/ci.yml)
+<!-- prettier-ignore-end -->
 
-🔨 CLI for read GitHub Contributions and Streaks
+> CLI to read GitHub contributions and streaks of any user, straight in the terminal 📊
 
-![](demo/github-contribution-stats.gif)
+[![github-contribution-stats - demo](demo/github-contribution-stats.png)](demo/github-contribution-stats.gif)
 
-## CLI
+## Features ✨
 
-Installation:
+- 🔑 No token needed _(reads the public contribution calendar, the same numbers as on the GitHub profile)_
+- 📊 Bar chart of the most recent days _(`-d` sets how many)_
+- 🔥 Current streak and the longest streak in the whole history
+- 🏆 Busiest day of all time
+- 📅 Totals for the last year, the current year and all time, each with its date range
+- ⚡ Disk cache _(past years are fetched once, a repeated run takes well under a second)_
+- 🎨 Colors that respect `NO_COLOR`, `FORCE_COLOR` and `--no-color`
+- 🪶 One runtime dependency
+
+## Installation 📦
 
 ```bash
-npm install -g github-contribution-stats-cli
+npm install -g github:piecioshka/github-contribution-stats-cli
+```
+
+> [!NOTE]
+>
+> The package is not published to the npm registry, it installs straight from GitHub. Requires Node.js 20.12 or newer.
+
+## Usage 🚀
+
+```bash
+github-contribution-stats <login> [options]
 ```
 
 ```bash
-github-contribution-stats <login> [-d days]
+github-contribution-stats piecioshka         # last 20 days in the chart
+github-contribution-stats piecioshka -d 30   # last 30 days in the chart
+github-contribution-stats piecioshka --no-cache
 ```
 
-ex.
+Run `github-contribution-stats --help` for all options.
 
-```bash
-github-contribution-stats piecioshka # default days=20
-github-contribution-stats piecioshka -d 30
-```
+## Contributing 🤝
 
-## Related
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- [github-track-followers](https://github.com/piecioshka/github-track-followers)
-- [github-contribution-stats](https://github.com/moqada/github-contribution-stats)
-
-## Credits
-
-Thanks [@moqada](https://github.com/moqada) for make a package [github-contribution-stats](https://github.com/moqada/github-contribution-stats) 🤝
-
-## License
+## License 📄
 
 [The MIT License](https://piecioshka.mit-license.org) @ 2019
