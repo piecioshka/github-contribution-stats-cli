@@ -19,9 +19,7 @@
     },
     "dependencies": {
         "@types/jest": "^30.0.0",
-        "ascii-histogram": "^1.2.1",
         "colors": "^1.4.0",
-        "github-contribution-stats": "^0.3.0",
         "minimist": "^1.2.8",
         "snyk": "^1.1301.2",
         "turtler": "^1.1.1"

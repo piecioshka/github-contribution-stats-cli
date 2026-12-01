@@ -23,7 +23,9 @@ module.exports = {
     },
 
     // List of global variables.
-    globals: {},
+    globals: {
+        fetch: 'readonly',
+    },
 
     parserOptions: {
         // Support syntax ES2018

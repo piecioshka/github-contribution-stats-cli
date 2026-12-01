@@ -1,3 +1,3 @@
-const { fetchStats } = require('github-contribution-stats');
+const { fetchStats } = require('./github');
 
 module.exports = ({ login }) => fetchStats(login);

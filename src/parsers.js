@@ -1,15 +1,21 @@
 const colors = require('colors');
-const barplot = require('ascii-histogram');
+
+const BAR_WIDTH = 60;
+const BAR_CHAR = '#';
 
 function parseContributions(list, days) {
-    const result = [];
-    const croppedList = list.slice(list.length - days);
+    const croppedList = list.slice(-days);
+    const maxCount = Math.max(0, ...croppedList.map((item) => item.count));
 
-    croppedList.forEach((item) => {
-        result[item.date] = item.count;
-    });
-
-    return barplot(result);
+    return croppedList
+        .map(({ date, count }) => {
+            const filled = maxCount
+                ? Math.round(BAR_WIDTH * count / maxCount)
+                : 0;
+            const bar = BAR_CHAR.repeat(filled).padEnd(BAR_WIDTH);
+            return `  ${date} | ${bar} | ${count}\n`;
+        })
+        .join('');
 }
 
 function parseRange(range) {

@@ -5,3 +5,5 @@ coverage/
 coverage.lcov
 
 dist/
+
+tmp/

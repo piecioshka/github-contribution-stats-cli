@@ -1,10 +1,10 @@
 const fetcher = require('.');
 
-jest.mock('github-contribution-stats', () => ({
+jest.mock('./github', () => ({
     fetchStats: jest.fn()
 }));
 
-const { fetchStats } = require('github-contribution-stats');
+const { fetchStats } = require('./github');
 
 function isObject(o) {
     return typeof o === 'object' && o !== null;
