@@ -39,8 +39,8 @@ describe('parsers', () => {
                 { date: '2026-01-02', count: 4 }
             ], 2);
             const [zeroLine, fullLine] = result.trim().split('\n');
-            expect(zeroLine).not.toContain('#');
-            expect(fullLine).toContain('#'.repeat(60));
+            expect(zeroLine).toBe(`│ 2026-01-01 │ 0 │ ${'░'.repeat(24)} │`);
+            expect(fullLine).toBe(`│ 2026-01-02 │ 4 │ ${'█'.repeat(24)} │`);
         });
 
         test('should handle empty contributions', () => {
