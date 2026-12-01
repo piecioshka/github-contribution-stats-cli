@@ -1,4 +1,4 @@
-const colors = require('colors');
+const { paint } = require('./colors');
 
 const BAR_WIDTH = 24;
 const FILLED_CHAR = '\u2588';
@@ -39,7 +39,7 @@ function parseCurrentStreak(streak) {
     return [
         '- Current streak',
         (!streak.unmeasurable)
-            ? colors.cyan(`${streak.days} days ${parseRange(streak)}`)
+            ? paint('cyan', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
     ];
 }
@@ -48,7 +48,7 @@ function parseLongestStreak(streak) {
     return [
         '- Longest streak (all time)',
         (!streak.unmeasurable)
-            ? colors.magenta(`${streak.days} days ${parseRange(streak)}`)
+            ? paint('magenta', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
     ];
 }
@@ -57,7 +57,7 @@ function parseBusiestDay(busiestDay) {
     return [
         '- Busiest day (all time)',
         busiestDay
-            ? colors.red(`${busiestDay.count} contributions (${busiestDay.date})`)
+            ? paint('red', `${busiestDay.count} contributions (${busiestDay.date})`)
             : 'unknown'
     ];
 }
@@ -66,7 +66,7 @@ function parseTotal(label, summary) {
     return [
         `- Contributions, ${label}`,
         summary && summary.start
-            ? colors.yellow(`${summary.total} ${parseRange(summary)}`)
+            ? paint('yellow', `${summary.total} ${parseRange(summary)}`)
             : 'unknown'
     ];
 }

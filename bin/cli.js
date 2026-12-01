@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const minimist = require('minimist');
-const colors = require('colors');
+const { paint, setColorEnabled } = require('../src/colors');
 const Turtler = require('turtler');
 
 const fetcher = require('../src/index');
@@ -20,6 +20,8 @@ const argv = minimist(process.argv.slice(2), {
         d: 'days'
     }
 });
+
+setColorEnabled(argv.color !== false);
 
 const login = String(argv._[0] || '');
 const days = Number(argv.days) || DEFAULT_DAYS;
@@ -57,8 +59,8 @@ async function getStats() {
 
     try {
         const pkg = await fetchPackageMetadata();
-        console.log(`GitHub contributions statistics: ${colors.bold(colors.blue(login))}`);
-        console.log(colors.gray(`Version: ${pkg.version}\n`));
+        console.log(`GitHub contributions statistics: ${paint(['bold', 'blue'], login)}`);
+        console.log(paint('gray', `Version: ${pkg.version}\n`));
 
         const stats = await getStats();
 

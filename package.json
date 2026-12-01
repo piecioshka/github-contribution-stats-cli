@@ -18,13 +18,11 @@
         "lint": "eslint ."
     },
     "dependencies": {
-        "@types/jest": "^30.0.0",
-        "colors": "^1.4.0",
         "minimist": "^1.2.8",
-        "snyk": "^1.1301.2",
         "turtler": "^1.1.1"
     },
     "devDependencies": {
+        "@types/jest": "^30.0.0",
         "eslint": "^8.6.0",
         "eslint-config-piecioshka": "^2.3.7",
         "jest": "^30.2.0"
@@ -34,7 +32,7 @@
         "url": "git+ssh://git@github.com/piecioshka/github-contribution-stats-cli.git"
     },
     "engines": {
-        "node": ">=18"
+        "node": ">=20.12"
     },
     "files": [
         "bin",
@@ -53,6 +51,5 @@
     ],
     "bin": {
         "github-contribution-stats": "bin/cli.js"
-    },
-    "snyk": true
+    }
 }
