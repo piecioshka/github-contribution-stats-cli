@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
 const minimist = require('minimist');
-const { paint, setColorEnabled } = require('../src/colors');
 const Turtler = require('turtler');
 
 const fetcher = require('../src/index');
 const fetchPackageMetadata = require('../src/pkg');
+const { paint, setColorEnabled } = require('../src/colors');
 const {
     parseContributions,
     parseCurrentStreak,
@@ -15,69 +15,98 @@ const {
 } = require('../src/parsers');
 
 const DEFAULT_DAYS = 20;
+const EXIT_FAILURE = 1;
+const EXIT_USAGE = 2;
+
 const argv = minimist(process.argv.slice(2), {
-    alias: {
-        d: 'days'
-    }
+    boolean: ['help', 'version', 'color'],
+    string: ['days'],
+    alias: { d: 'days', h: 'help', v: 'version' },
+    default: { color: true }
 });
 
-setColorEnabled(argv.color !== false);
-
-const login = String(argv._[0] || '');
-const days = Number(argv.days) || DEFAULT_DAYS;
-
 function showHelp() {
-    console.log('Usage: github-contribution-stats <login> [-d days]');
-    console.log('');
-    console.log('Options:');
-    console.log(`  -d, --days    Set number of days (counting for today) which are displayed in barplot (default: ${DEFAULT_DAYS})`);
+    console.log(`Usage: github-contribution-stats <login> [options]
+
+Shows GitHub contributions of <login>: a bar chart of recent days,
+streaks, the busiest day and totals for last year, this year and all time.
+
+Options:
+  -d, --days <n>  Number of recent days in the bar chart (default: ${DEFAULT_DAYS})
+  --no-color      Disable colors (also: NO_COLOR environment variable)
+  -v, --version   Show version number
+  -h, --help      Show this help
+
+Examples:
+  github-contribution-stats piecioshka
+  github-contribution-stats piecioshka -d 30`);
 }
 
-async function getStats() {
-    try {
-        return await fetcher({ login });
-    } catch (err) {
-        console.debug(err);
-        return {
-            contributions: [],
-            currentStreak: {
-                unmeasurable: true
-            },
-            longestStreak: {
-                unmeasurable: true
-            },
-            totals: {}
-        };
+function parseDays(value) {
+    if (value === undefined) {
+        return DEFAULT_DAYS;
     }
+    const days = Number(value);
+    return Number.isInteger(days) && days > 0 ? days : null;
 }
 
-(async () => {
-    if (!login) {
+function describeError(err, login) {
+    if (err.message === 'USER_NOT_FOUND') {
+        return `user "${login}" not found on GitHub`;
+    }
+    if (err.message === 'fetch failed') {
+        const cause = err.cause && err.cause.code ? ` (${err.cause.code})` : '';
+        return `cannot reach GitHub${cause}`;
+    }
+    return err.message;
+}
+
+function fail(message, exitCode) {
+    console.error(paint('red', `Error: ${message}`));
+    process.exitCode = exitCode;
+}
+
+function render(stats, days) {
+    console.log(parseContributions(stats.contributions, days));
+
+    const items = [
+        parseCurrentStreak(stats.currentStreak),
+        parseLongestStreak(stats.longestStreak),
+        parseBusiestDay(stats.busiestDay),
+        ...parseTotals(stats.totals, String(new Date().getFullYear()))
+    ];
+    const table = new Turtler(items, { hasHeader: false });
+    console.log(table.ascii());
+}
+
+async function main() {
+    setColorEnabled(argv.color);
+    const login = String(argv._[0] || '');
+    const days = parseDays(argv.days);
+
+    if (argv.version) {
+        console.log((await fetchPackageMetadata()).version);
+        return;
+    }
+    if (argv.help || !login) {
         showHelp();
+        process.exitCode = argv.help ? 0 : EXIT_USAGE;
+        return;
+    }
+    if (days === null) {
+        fail(`--days must be a positive integer, got "${argv.days}"`, EXIT_USAGE);
         return;
     }
 
+    const pkg = await fetchPackageMetadata();
+    console.log(`GitHub contributions statistics: ${paint(['bold', 'blue'], login)}`);
+    console.log(paint('gray', `Version: ${pkg.version}\n`));
+
     try {
-        const pkg = await fetchPackageMetadata();
-        console.log(`GitHub contributions statistics: ${paint(['bold', 'blue'], login)}`);
-        console.log(paint('gray', `Version: ${pkg.version}\n`));
-
-        const stats = await getStats();
-
-        const contr = parseContributions(stats.contributions, days);
-        console.log(contr);
-
-        const items = [
-            parseCurrentStreak(stats.currentStreak),
-            parseLongestStreak(stats.longestStreak),
-            parseBusiestDay(stats.busiestDay),
-            ...parseTotals(stats.totals, String(new Date().getFullYear()))
-        ];
-
-        const options = { hasHeader: false };
-        const table = new Turtler(items, options);
-        console.log(table.ascii());
+        render(await fetcher({ login }), days);
     } catch (err) {
-        console.error(err.message);
+        fail(describeError(err, login), EXIT_FAILURE);
     }
-})();
+}
+
+main();
