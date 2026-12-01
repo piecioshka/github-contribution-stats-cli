@@ -11,9 +11,14 @@ const USER_AGENT = 'github-contribution-stats-cli';
 // GitHub launched in 2008, so no account has contributions before that year.
 const FALLBACK_FIRST_YEAR = 2008;
 const PARALLEL_REQUESTS = 4;
+const HTTP_NOT_FOUND = 404;
+const HTTP_TOO_MANY_REQUESTS = 429;
+const YEAR_LENGTH = 4;
+const ISO_DATE_LENGTH = 10;
 
 const DAY_CELL_REGEXP = /<td\b[^>]*\bContributionCalendar-day\b[^>]*>/g;
-const TOOLTIP_REGEXP = /<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g;
+const TOOLTIP_REGEXP =
+    /<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g;
 const COUNT_REGEXP = /^([\d,]+)\s+contributions?\b/i;
 
 function readAttribute(tag, name) {
@@ -40,11 +45,10 @@ function parseCalendar(html) {
 
     for (const [tag] of html.matchAll(DAY_CELL_REGEXP)) {
         const date = readAttribute(tag, 'data-date');
-        if (!date) {
-            continue;
+        if (date) {
+            const id = readAttribute(tag, 'id');
+            contributions.push({ date, count: counts.get(id) || 0 });
         }
-        const id = readAttribute(tag, 'id');
-        contributions.push({ date, count: counts.get(id) || 0 });
     }
 
     return contributions.sort((a, b) => a.date.localeCompare(b.date));
@@ -117,19 +121,13 @@ function cropToRange(contributions, from, to) {
     return contributions.filter(({ date }) => date >= from && date <= to);
 }
 
-async function fetchText(url, ttlHours = getDefaultTtlHours()) {
-    const cached = readCache(url, ttlHours);
-    if (cached !== null) {
-        return cached;
-    }
-
-    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-
-    if (response.status === 404) {
+function assertResponseOk(response) {
+    if (response.status === HTTP_NOT_FOUND) {
         throw new Error('USER_NOT_FOUND');
     }
-    if (response.status === 429) {
-        const retryAfter = response.headers && response.headers.get('retry-after');
+    if (response.status === HTTP_TOO_MANY_REQUESTS) {
+        const retryAfter =
+            response.headers && response.headers.get('retry-after');
         const error = new Error('RATE_LIMITED');
         error.retryAfter = retryAfter ? Number(retryAfter) : null;
         throw error;
@@ -137,14 +135,27 @@ async function fetchText(url, ttlHours = getDefaultTtlHours()) {
     if (!response.ok) {
         throw new Error(`CANNOT_FETCH_DATA (HTTP ${response.status})`);
     }
+}
+
+async function fetchText(url, ttlHours = getDefaultTtlHours()) {
+    const cached = readCache(url, ttlHours);
+    if (cached !== null) {
+        return cached;
+    }
+
+    const response = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT }
+    });
+    assertResponseOk(response);
     const body = await response.text();
     writeCache(url, body);
     return body;
 }
 
-async function fetchCalendar(login, query = '', ttlHours = undefined) {
+async function fetchCalendar(login, query = '', ttlHours = null) {
     const url = CONTRIBUTIONS_URL.replace('{login}', encodeURIComponent(login));
-    const contributions = parseCalendar(await fetchText(url + query, ttlHours));
+    const html = await fetchText(url + query, ttlHours ?? getDefaultTtlHours());
+    const contributions = parseCalendar(html);
 
     if (contributions.length === 0) {
         throw new Error(
@@ -156,7 +167,7 @@ async function fetchCalendar(login, query = '', ttlHours = undefined) {
 
 function fetchYear(login, year, currentYear) {
     // Past years do not change any more, so they are cached forever.
-    const ttlHours = year < currentYear ? FOREVER : undefined;
+    const ttlHours = year < currentYear ? FOREVER : null;
     const query = `?from=${year}-01-01&to=${year}-12-31`;
     return fetchCalendar(login, query, ttlHours);
 }
@@ -166,7 +177,7 @@ async function fetchAccountCreatedAt(login) {
     try {
         const user = JSON.parse(await fetchText(url, FOREVER));
         return user && typeof user.created_at === 'string'
-            ? user.created_at.slice(0, 10)
+            ? user.created_at.slice(0, ISO_DATE_LENGTH)
             : null;
     } catch {
         // The REST API has a low anonymous rate limit; fall back silently.
@@ -178,7 +189,7 @@ async function mapInBatches(items, size, fn) {
     const results = [];
     for (let i = 0; i < items.length; i += size) {
         const batch = items.slice(i, i + size);
-        results.push(...await Promise.all(batch.map(fn)));
+        results.push(...(await Promise.all(batch.map(fn))));
     }
     return results;
 }
@@ -190,12 +201,12 @@ function range(first, last) {
 async function fetchAllTime(login, today) {
     const createdAt = await fetchAccountCreatedAt(login);
     const firstYear = createdAt
-        ? Number(createdAt.slice(0, 4))
+        ? Number(createdAt.slice(0, YEAR_LENGTH))
         : FALLBACK_FIRST_YEAR;
-    const currentYear = Number(today.slice(0, 4));
+    const currentYear = Number(today.slice(0, YEAR_LENGTH));
     const years = range(firstYear, currentYear);
-    const calendars = await mapInBatches(
-        years, PARALLEL_REQUESTS, (year) => fetchYear(login, year, currentYear)
+    const calendars = await mapInBatches(years, PARALLEL_REQUESTS, (year) =>
+        fetchYear(login, year, currentYear)
     );
     const all = calendars.flat();
     const from = createdAt || all.find((day) => day.count > 0)?.date || today;
@@ -210,7 +221,11 @@ async function fetchStats(login, { now = new Date() } = {}) {
         fetchAllTime(login, today)
     ]);
     const lastYearDays = cropToRange(lastYear, '0000-00-00', today);
-    const thisYear = cropToRange(allTime, `${today.slice(0, 4)}-01-01`, today);
+    const thisYear = cropToRange(
+        allTime,
+        `${today.slice(0, YEAR_LENGTH)}-01-01`,
+        today
+    );
     const allTimeSummary = summarizeContributions(allTime);
 
     return {

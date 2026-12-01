@@ -6,7 +6,7 @@ const FILLED_CHAR = '\u2588';
 const EMPTY_CHAR = '\u2591';
 
 function renderBar(count, maxCount) {
-    const filled = maxCount ? Math.round(BAR_WIDTH * count / maxCount) : 0;
+    const filled = maxCount ? Math.round((BAR_WIDTH * count) / maxCount) : 0;
     return FILLED_CHAR.repeat(filled) + EMPTY_CHAR.repeat(BAR_WIDTH - filled);
 }
 
@@ -32,7 +32,7 @@ function parseRange(range) {
 function parseCurrentStreak(streak) {
     return [
         'Current streak',
-        (!streak.unmeasurable)
+        !streak.unmeasurable
             ? paint('cyan', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
     ];
@@ -41,7 +41,7 @@ function parseCurrentStreak(streak) {
 function parseLongestStreak(streak) {
     return [
         'Longest streak (all time)',
-        (!streak.unmeasurable)
+        !streak.unmeasurable
             ? paint('magenta', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
     ];
@@ -51,7 +51,10 @@ function parseBusiestDay(busiestDay) {
     return [
         'Busiest day (all time)',
         busiestDay
-            ? paint('red', `${busiestDay.count} contributions (${busiestDay.date})`)
+            ? paint(
+                  'red',
+                  `${busiestDay.count} contributions (${busiestDay.date})`
+              )
             : 'unknown'
     ];
 }

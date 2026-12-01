@@ -2,9 +2,15 @@ const { renderTable, visibleLength } = require('./table');
 
 describe('table', () => {
     test('pads columns and aligns them', () => {
-        const result = renderTable([['a', '1'], ['bbb', '22']], {
-            align: ['left', 'right']
-        });
+        const result = renderTable(
+            [
+                ['a', '1'],
+                ['bbb', '22']
+            ],
+            {
+                align: ['left', 'right']
+            }
+        );
         expect(result).toBe('│ a   │  1 │\n│ bbb │ 22 │\n');
     });
 

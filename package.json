@@ -9,22 +9,30 @@
         "url": "https://piecioshka.pl/"
     },
     "scripts": {
-        "clear": "rm -rf dist/ coverage/",
-        "clear:all": "rm -rf node_modules/ && npm run clear",
         "test": "jest --verbose",
         "test:watch": "jest --watch",
-        "start": "node src/index.js",
         "coverage": "jest --coverage",
-        "lint": "eslint ."
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "ci": "npm run format:check && npm run lint && npm test",
+        "prepare": "husky",
+        "prepack": "npm pkg delete scripts.prepare",
+        "postpack": "npm pkg set scripts.prepare=husky"
     },
     "dependencies": {
         "minimist": "^1.2.8"
     },
     "devDependencies": {
+        "@eslint/js": "^10.0.1",
         "@types/jest": "^30.0.0",
-        "eslint": "^8.6.0",
-        "eslint-config-piecioshka": "^2.3.7",
-        "jest": "^30.2.0"
+        "eslint": "^10.16.0",
+        "eslint-config-piecioshka": "^3.0.0",
+        "eslint-config-prettier": "^10.1.9",
+        "globals": "^17.14.0",
+        "husky": "^9.1.7",
+        "jest": "^30.5.2",
+        "prettier": "^3.10.1"
     },
     "repository": {
         "type": "git",
@@ -51,5 +59,10 @@
     "bin": {
         "github-contribution-stats": "bin/cli.js"
     },
-    "main": "index.js"
+    "main": "index.js",
+    "overrides": {
+        "eslint-config-piecioshka": {
+            "eslint": "$eslint"
+        }
+    }
 }

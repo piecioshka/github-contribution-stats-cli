@@ -47,7 +47,7 @@ Examples:
 }
 
 function parseDays(value) {
-    if (value === undefined) {
+    if (typeof value === 'undefined') {
         return DEFAULT_DAYS;
     }
     const days = Number(value);
@@ -96,32 +96,49 @@ function exitQuietlyOnClosedPipe() {
     });
 }
 
-async function run(args) {
-    const argv = minimist(args, ARGV_OPTIONS);
+function applyGlobalOptions(argv) {
     exitQuietlyOnClosedPipe();
     setColorEnabled(argv.color);
     if (!argv.cache) {
         process.env.NO_CACHE = 'true';
     }
-    const login = String(argv._[0] || '');
-    const days = parseDays(argv.days);
+}
 
+// Returns true when the command was fully handled (help, version, errors).
+async function handleMetaCommands(argv, login, days) {
     if (argv.version) {
         console.log((await fetchPackageMetadata()).version);
-        return;
+        return true;
     }
     if (argv.help || !login) {
         showHelp();
         process.exitCode = argv.help ? 0 : EXIT_USAGE;
-        return;
+        return true;
     }
     if (days === null) {
-        fail(`--days must be a positive integer, got "${argv.days}"`, EXIT_USAGE);
+        fail(
+            `--days must be a positive integer, got "${argv.days}"`,
+            EXIT_USAGE
+        );
+        return true;
+    }
+    return false;
+}
+
+async function run(args) {
+    const argv = minimist(args, ARGV_OPTIONS);
+    const login = String(argv._[0] || '');
+    const days = parseDays(argv.days);
+
+    applyGlobalOptions(argv);
+    if (await handleMetaCommands(argv, login, days)) {
         return;
     }
 
     const pkg = await fetchPackageMetadata();
-    console.log(`GitHub contributions statistics: ${paint(['bold', 'blue'], login)}`);
+    console.log(
+        `GitHub contributions statistics: ${paint(['bold', 'blue'], login)}`
+    );
     console.log(paint('gray', `Version: ${pkg.version}\n`));
 
     try {

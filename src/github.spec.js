@@ -48,7 +48,10 @@ describe('github', () => {
         const streaks = getStreaks(parseCalendar(HTML));
         const { currentStreak, longestStreak } = streaks;
         expect(currentStreak).toEqual({
-            days: 2, start: '2026-01-03', end: '2026-01-04', unmeasurable: false
+            days: 2,
+            start: '2026-01-03',
+            end: '2026-01-04',
+            unmeasurable: false
         });
         expect(longestStreak).toEqual(currentStreak);
     });
@@ -67,7 +70,10 @@ describe('github', () => {
     });
 
     test('fetchStats throws USER_NOT_FOUND on 404', async () => {
-        jest.spyOn(global, 'fetch').mockResolvedValue({ status: 404, ok: false });
+        jest.spyOn(global, 'fetch').mockResolvedValue({
+            status: 404,
+            ok: false
+        });
         await expect(fetchStats('nobody')).rejects.toThrow('USER_NOT_FOUND');
     });
 
@@ -77,30 +83,41 @@ describe('github', () => {
             ok: false,
             headers: new Headers({ 'retry-after': '120' })
         });
-        await expect(fetchStats('piecioshka'))
-            .rejects.toMatchObject({ message: 'RATE_LIMITED', retryAfter: 120 });
+        await expect(fetchStats('piecioshka')).rejects.toMatchObject({
+            message: 'RATE_LIMITED',
+            retryAfter: 120
+        });
     });
 
     test('fetchStats throws when markup cannot be parsed', async () => {
         jest.spyOn(global, 'fetch').mockResolvedValue({
-            status: 200, ok: true, text: async () => '<div></div>'
+            status: 200,
+            ok: true,
+            text: async () => '<div></div>'
         });
-        await expect(fetchStats('piecioshka'))
-            .rejects.toThrow('CANNOT_PARSE_CONTRIBUTIONS');
+        await expect(fetchStats('piecioshka')).rejects.toThrow(
+            'CANNOT_PARSE_CONTRIBUTIONS'
+        );
     });
 
     test('fetchStats counts last year, this year and all time', async () => {
         const responses = {
-            'https://api.github.com/users/piecioshka':
-                JSON.stringify({ created_at: '2025-06-01T10:00:00Z' }),
+            'https://api.github.com/users/piecioshka': JSON.stringify({
+                created_at: '2025-06-01T10:00:00Z'
+            }),
             'https://github.com/users/piecioshka/contributions': HTML,
-            [`${YEAR_URL}?from=2025-01-01&to=2025-12-31`]:
-                day(0, '2025-07-01', '3 contributions on July 1st.'),
+            [`${YEAR_URL}?from=2025-01-01&to=2025-12-31`]: day(
+                0,
+                '2025-07-01',
+                '3 contributions on July 1st.'
+            ),
             [`${YEAR_URL}?from=2026-01-01&to=2026-12-31`]:
                 HTML + day(9, '2026-12-31', '7 contributions on Dec 31st.')
         };
         jest.spyOn(global, 'fetch').mockImplementation(async (url) => ({
-            status: 200, ok: true, text: async () => responses[url]
+            status: 200,
+            ok: true,
+            text: async () => responses[url]
         }));
 
         const now = new Date(2026, 0, 5);
@@ -111,10 +128,14 @@ describe('github', () => {
         expect(stats.busiestDay).toEqual({ date: '2026-01-03', count: 1234 });
         expect(stats.totals.lastYear.total).toBe(1237);
         expect(stats.totals.thisYear).toMatchObject({
-            total: 1237, start: '2026-01-01', end: '2026-01-05'
+            total: 1237,
+            start: '2026-01-01',
+            end: '2026-01-05'
         });
         expect(stats.totals.allTime).toMatchObject({
-            total: 1240, start: '2025-07-01', end: '2026-01-05'
+            total: 1240,
+            start: '2025-07-01',
+            end: '2026-01-05'
         });
     });
 });

@@ -1,4 +1,3 @@
-/* eslint-disable no-magic-numbers */
 const {
     parseContributions,
     parseCurrentStreak,
@@ -35,10 +34,13 @@ describe('parsers', () => {
         });
 
         test('should draw no bar for days without contributions', () => {
-            const result = parseContributions([
-                { date: '2026-01-01', count: 0 },
-                { date: '2026-01-02', count: 4 }
-            ], 2);
+            const result = parseContributions(
+                [
+                    { date: '2026-01-01', count: 0 },
+                    { date: '2026-01-02', count: 4 }
+                ],
+                2
+            );
             const [zeroLine, fullLine] = result.trim().split('\n');
             expect(zeroLine).toBe(`│ 2026-01-01 │ 0 │ ${'░'.repeat(24)} │`);
             expect(fullLine).toBe(`│ 2026-01-02 │ 4 │ ${'█'.repeat(24)} │`);
@@ -128,15 +130,20 @@ describe('parsers', () => {
 
     describe('parseTotals', () => {
         const summary = (total) => ({
-            total, start: '2026-01-01', end: '2026-01-05'
+            total,
+            start: '2026-01-01',
+            end: '2026-01-05'
         });
 
         test('should format three periods with date ranges', () => {
-            const result = parseTotals({
-                lastYear: summary(100),
-                thisYear: summary(50),
-                allTime: summary(0)
-            }, '2026');
+            const result = parseTotals(
+                {
+                    lastYear: summary(100),
+                    thisYear: summary(50),
+                    allTime: summary(0)
+                },
+                '2026'
+            );
             expect(result.map(([label]) => label)).toEqual([
                 'Contributions, last year',
                 'Contributions, 2026',
@@ -148,8 +155,11 @@ describe('parsers', () => {
 
         test('should handle missing totals', () => {
             const result = parseTotals();
-            expect(result.map(([, value]) => value))
-                .toEqual(['unknown', 'unknown', 'unknown']);
+            expect(result.map(([, value]) => value)).toEqual([
+                'unknown',
+                'unknown',
+                'unknown'
+            ]);
         });
     });
 });

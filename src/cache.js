@@ -10,7 +10,8 @@ const DEFAULT_TTL_HOURS = 1;
 const FOREVER = 0;
 
 function getCacheDir() {
-    const base = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
+    const base =
+        process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
     return path.join(base, TOOL_NAME);
 }
 
@@ -21,7 +22,7 @@ function isCacheDisabled() {
 function getDefaultTtlHours() {
     const value = process.env.CACHE_TTL_HOURS;
     // An empty string means "not set", not 0 (forever).
-    if (value === undefined || value.trim() === '') {
+    if (typeof value !== 'string' || value.trim() === '') {
         return DEFAULT_TTL_HOURS;
     }
     const hours = Number(value);
@@ -46,8 +47,11 @@ function readCache(url, ttlHours, now = Date.now()) {
     }
     try {
         const entry = JSON.parse(fs.readFileSync(getCachePath(url), 'utf8'));
-        const isValid = entry !== null && typeof entry === 'object'
-            && entry.url === url && typeof entry.body === 'string';
+        const isValid =
+            entry !== null &&
+            typeof entry === 'object' &&
+            entry.url === url &&
+            typeof entry.body === 'string';
         return isValid && isFresh(entry, ttlHours, now) ? entry.body : null;
     } catch {
         return null;

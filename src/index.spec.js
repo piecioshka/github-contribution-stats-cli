@@ -35,7 +35,10 @@ describe('index', () => {
             contributions: [{ date: '2026-01-01', count: 5 }],
             currentStreak: { days: 10, start: '2026-01-01', end: '2026-01-10' },
             longestStreak: { days: 20, start: '2025-12-01', end: '2025-12-20' },
-            summary: { total: 100, busiestDay: { date: '2026-01-05', count: 15 } }
+            summary: {
+                total: 100,
+                busiestDay: { date: '2026-01-05', count: 15 }
+            }
         };
 
         fetchStats.mockResolvedValue(mockData);

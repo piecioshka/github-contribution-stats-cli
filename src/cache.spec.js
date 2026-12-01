@@ -30,19 +30,18 @@ describe('cache', () => {
     });
 
     test('stores entries under XDG_CACHE_HOME', () => {
-        expect(getCacheDir())
-            .toBe(path.join(dir, 'github-contribution-stats'));
+        expect(getCacheDir()).toBe(path.join(dir, 'github-contribution-stats'));
     });
 
     test('returns a fresh entry and drops a stale one', () => {
         writeCache(URL, '<html>');
         expect(readCache(URL, 1)).toBe('<html>');
-        expect(readCache(URL, 1, Date.now() + (2 * HOUR))).toBeNull();
+        expect(readCache(URL, 1, Date.now() + 2 * HOUR)).toBeNull();
     });
 
     test('keeps entries forever with TTL 0', () => {
         writeCache(URL, '<html>');
-        const muchLater = Date.now() + (1000 * HOUR);
+        const muchLater = Date.now() + 1000 * HOUR;
         expect(readCache(URL, FOREVER, muchLater)).toBe('<html>');
     });
 

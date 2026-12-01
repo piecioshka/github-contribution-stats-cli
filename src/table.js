@@ -13,9 +13,11 @@ function pad(text, width, align) {
 
 function renderTable(rows, { align = [] } = {}) {
     const widths = [];
-    rows.forEach((row) => row.forEach((cell, i) => {
-        widths[i] = Math.max(widths[i] || 0, visibleLength(cell));
-    }));
+    rows.forEach((row) =>
+        row.forEach((cell, i) => {
+            widths[i] = Math.max(widths[i] || 0, visibleLength(cell));
+        })
+    );
 
     return rows
         .map((row) => {
