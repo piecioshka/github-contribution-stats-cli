@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 const minimist = require('minimist');
-const Turtler = require('turtler');
 
 const fetcher = require('../src/index');
 const fetchPackageMetadata = require('../src/pkg');
@@ -11,7 +10,8 @@ const {
     parseCurrentStreak,
     parseLongestStreak,
     parseBusiestDay,
-    parseTotals
+    parseTotals,
+    renderSummary
 } = require('../src/parsers');
 
 const DEFAULT_DAYS = 20;
@@ -75,11 +75,21 @@ function render(stats, days) {
         parseBusiestDay(stats.busiestDay),
         ...parseTotals(stats.totals, String(new Date().getFullYear()))
     ];
-    const table = new Turtler(items, { hasHeader: false });
-    console.log(table.ascii());
+    console.log(renderSummary(items));
+}
+
+function exitQuietlyOnClosedPipe() {
+    // `github-contribution-stats x | head` closes stdout early.
+    process.stdout.on('error', (err) => {
+        if (err.code !== 'EPIPE') {
+            throw err;
+        }
+        process.exit(0);
+    });
 }
 
 async function main() {
+    exitQuietlyOnClosedPipe();
     setColorEnabled(argv.color);
     const login = String(argv._[0] || '');
     const days = parseDays(argv.days);

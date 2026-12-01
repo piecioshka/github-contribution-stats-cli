@@ -1,9 +1,9 @@
 const { paint } = require('./colors');
+const { renderTable } = require('./table');
 
 const BAR_WIDTH = 24;
 const FILLED_CHAR = '\u2588';
 const EMPTY_CHAR = '\u2591';
-const SEPARATOR = '\u2502';
 
 function renderBar(count, maxCount) {
     const filled = maxCount ? Math.round(BAR_WIDTH * count / maxCount) : 0;
@@ -12,20 +12,14 @@ function renderBar(count, maxCount) {
 
 function parseContributions(list, days) {
     const croppedList = list.slice(-days);
-    const counts = croppedList.map((item) => item.count);
-    const maxCount = Math.max(0, ...counts);
-    const countWidth = Math.max(0, ...counts.map((c) => String(c).length));
+    const maxCount = Math.max(0, ...croppedList.map((item) => item.count));
+    const rows = croppedList.map(({ date, count }) => [
+        date,
+        String(count),
+        renderBar(count, maxCount)
+    ]);
 
-    return croppedList
-        .map(({ date, count }) => [
-            '',
-            ` ${date} `,
-            ` ${String(count).padStart(countWidth)} `,
-            ` ${renderBar(count, maxCount)} `,
-            ''
-        ].join(SEPARATOR))
-        .map((line) => `${line}\n`)
-        .join('');
+    return renderTable(rows, { align: ['left', 'right', 'left'] });
 }
 
 function parseRange(range) {
@@ -37,7 +31,7 @@ function parseRange(range) {
 
 function parseCurrentStreak(streak) {
     return [
-        '- Current streak',
+        'Current streak',
         (!streak.unmeasurable)
             ? paint('cyan', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
@@ -46,7 +40,7 @@ function parseCurrentStreak(streak) {
 
 function parseLongestStreak(streak) {
     return [
-        '- Longest streak (all time)',
+        'Longest streak (all time)',
         (!streak.unmeasurable)
             ? paint('magenta', `${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
@@ -55,7 +49,7 @@ function parseLongestStreak(streak) {
 
 function parseBusiestDay(busiestDay) {
     return [
-        '- Busiest day (all time)',
+        'Busiest day (all time)',
         busiestDay
             ? paint('red', `${busiestDay.count} contributions (${busiestDay.date})`)
             : 'unknown'
@@ -64,7 +58,7 @@ function parseBusiestDay(busiestDay) {
 
 function parseTotal(label, summary) {
     return [
-        `- Contributions, ${label}`,
+        `Contributions, ${label}`,
         summary && summary.start
             ? paint('yellow', `${summary.total} ${parseRange(summary)}`)
             : 'unknown'
@@ -79,7 +73,12 @@ function parseTotals(totals = {}, year = '') {
     ];
 }
 
+function renderSummary(items) {
+    return renderTable(items);
+}
+
 module.exports = {
+    renderSummary,
     parseContributions,
     parseCurrentStreak,
     parseLongestStreak,

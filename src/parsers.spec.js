@@ -60,7 +60,7 @@ describe('parsers', () => {
             };
             const result = parseCurrentStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Current streak');
+            expect(result[0]).toBe('Current streak');
             expect(result[1]).toContain('10 days');
             expect(result[1]).toContain('2026-01-01');
             expect(result[1]).toContain('2026-01-10');
@@ -72,7 +72,7 @@ describe('parsers', () => {
             };
             const result = parseCurrentStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Current streak');
+            expect(result[0]).toBe('Current streak');
             expect(result[1]).toBe('<unmeasurable>');
         });
 
@@ -97,7 +97,7 @@ describe('parsers', () => {
             };
             const result = parseLongestStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Longest streak (all time)');
+            expect(result[0]).toBe('Longest streak (all time)');
             expect(result[1]).toContain('20 days');
             expect(result[1]).toContain('2025-12-01');
             expect(result[1]).toContain('2025-12-20');
@@ -109,7 +109,7 @@ describe('parsers', () => {
             };
             const result = parseLongestStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Longest streak (all time)');
+            expect(result[0]).toBe('Longest streak (all time)');
             expect(result[1]).toBe('<unmeasurable>');
         });
     });
@@ -117,7 +117,7 @@ describe('parsers', () => {
     describe('parseBusiestDay', () => {
         test('should format busiest day', () => {
             const result = parseBusiestDay({ date: '2026-01-05', count: 15 });
-            expect(result[0]).toBe('- Busiest day (all time)');
+            expect(result[0]).toBe('Busiest day (all time)');
             expect(result[1]).toContain('15 contributions (2026-01-05)');
         });
 
@@ -138,9 +138,9 @@ describe('parsers', () => {
                 allTime: summary(0)
             }, '2026');
             expect(result.map(([label]) => label)).toEqual([
-                '- Contributions, last year',
-                '- Contributions, 2026',
-                '- Contributions, all time'
+                'Contributions, last year',
+                'Contributions, 2026',
+                'Contributions, all time'
             ]);
             expect(result[0][1]).toContain('100 (2026-01-01 - 2026-01-05)');
             expect(result[2][1]).toContain('0 (2026-01-01 - 2026-01-05)');

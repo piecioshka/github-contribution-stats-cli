@@ -18,8 +18,7 @@
         "lint": "eslint ."
     },
     "dependencies": {
-        "minimist": "^1.2.8",
-        "turtler": "^1.1.1"
+        "minimist": "^1.2.8"
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",
