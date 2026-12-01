@@ -23,6 +23,8 @@ const HTML = [
     '</table>'
 ].join('\n');
 
+const YEAR_URL = 'https://github.com/users/piecioshka/contributions';
+
 describe('github', () => {
     afterEach(() => {
         jest.restoreAllMocks();
@@ -69,17 +71,36 @@ describe('github', () => {
         jest.spyOn(global, 'fetch').mockResolvedValue({
             status: 200, ok: true, text: async () => '<div></div>'
         });
-        await expect(fetchStats('piecioshka')).rejects.toThrow('CANNOT_PARSE_CONTRIBUTIONS');
+        await expect(fetchStats('piecioshka'))
+            .rejects.toThrow('CANNOT_PARSE_CONTRIBUTIONS');
     });
 
-    test('fetchStats returns contributions, streaks and summary', async () => {
-        jest.spyOn(global, 'fetch').mockResolvedValue({
-            status: 200, ok: true, text: async () => HTML
-        });
-        const stats = await fetchStats('piecioshka');
+    test('fetchStats counts last year, this year and all time', async () => {
+        const responses = {
+            'https://api.github.com/users/piecioshka':
+                JSON.stringify({ created_at: '2025-06-01T10:00:00Z' }),
+            'https://github.com/users/piecioshka/contributions': HTML,
+            [`${YEAR_URL}?from=2025-01-01&to=2025-12-31`]:
+                day(0, '2025-07-01', '3 contributions on July 1st.'),
+            [`${YEAR_URL}?from=2026-01-01&to=2026-12-31`]:
+                HTML + day(9, '2026-12-31', '7 contributions on Dec 31st.')
+        };
+        jest.spyOn(global, 'fetch').mockImplementation(async (url) => ({
+            status: 200, ok: true, text: async () => responses[url]
+        }));
+
+        const now = new Date(2026, 0, 5);
+        const stats = await fetchStats('piecioshka', { now });
+
         expect(stats.contributions).toHaveLength(5);
         expect(stats.currentStreak.days).toBe(2);
-        expect(stats.summary.total).toBe(1237);
-        expect(global.fetch.mock.calls[0][0]).toBe('https://github.com/users/piecioshka/contributions');
+        expect(stats.busiestDay).toEqual({ date: '2026-01-03', count: 1234 });
+        expect(stats.totals.lastYear.total).toBe(1237);
+        expect(stats.totals.thisYear).toMatchObject({
+            total: 1237, start: '2026-01-01', end: '2026-01-05'
+        });
+        expect(stats.totals.allTime).toMatchObject({
+            total: 1240, start: '2025-07-01', end: '2026-01-05'
+        });
     });
 });

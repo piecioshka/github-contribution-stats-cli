@@ -10,7 +10,8 @@ const {
     parseContributions,
     parseCurrentStreak,
     parseLongestStreak,
-    parseSummary
+    parseBusiestDay,
+    parseTotals
 } = require('../src/parsers');
 
 const DEFAULT_DAYS = 20;
@@ -43,7 +44,7 @@ async function getStats() {
             longestStreak: {
                 unmeasurable: true
             },
-            summary: {}
+            totals: {}
         };
     }
 }
@@ -67,7 +68,8 @@ async function getStats() {
         const items = [
             parseCurrentStreak(stats.currentStreak),
             parseLongestStreak(stats.longestStreak),
-            ...parseSummary(stats.summary)
+            parseBusiestDay(stats.busiestDay),
+            ...parseTotals(stats.totals, String(new Date().getFullYear()))
         ];
 
         const options = { hasHeader: false };

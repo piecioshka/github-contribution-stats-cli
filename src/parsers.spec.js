@@ -3,7 +3,8 @@ const {
     parseContributions,
     parseCurrentStreak,
     parseLongestStreak,
-    parseSummary
+    parseBusiestDay,
+    parseTotals
 } = require('./parsers');
 
 describe('parsers', () => {
@@ -96,7 +97,7 @@ describe('parsers', () => {
             };
             const result = parseLongestStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Longest streak');
+            expect(result[0]).toBe('- Longest streak (all time)');
             expect(result[1]).toContain('20 days');
             expect(result[1]).toContain('2025-12-01');
             expect(result[1]).toContain('2025-12-20');
@@ -108,58 +109,47 @@ describe('parsers', () => {
             };
             const result = parseLongestStreak(streak);
             expect(Array.isArray(result)).toBe(true);
-            expect(result[0]).toBe('- Longest streak');
+            expect(result[0]).toBe('- Longest streak (all time)');
             expect(result[1]).toBe('<unmeasurable>');
         });
     });
 
-    describe('parseSummary', () => {
-        test('should format complete summary', () => {
-            const summary = {
-                busiestDay: {
-                    date: '2026-01-05',
-                    count: 15
-                },
-                total: 100
-            };
-            const result = parseSummary(summary);
-            expect(Array.isArray(result)).toBe(true);
-            expect(result.length).toBe(2);
-            expect(result[0][0]).toBe('- Busiest day');
-            expect(result[0][1]).toContain('15 contributions');
-            expect(result[0][1]).toContain('2026-01-05');
-            expect(result[1][0]).toBe('- Total contributions');
-            expect(result[1][1]).toContain('100 contributions');
+    describe('parseBusiestDay', () => {
+        test('should format busiest day', () => {
+            const result = parseBusiestDay({ date: '2026-01-05', count: 15 });
+            expect(result[0]).toBe('- Busiest day (all time)');
+            expect(result[1]).toContain('15 contributions (2026-01-05)');
         });
 
-        test('should handle summary without busiest day', () => {
-            const summary = {
-                total: 50
-            };
-            const result = parseSummary(summary);
-            expect(Array.isArray(result)).toBe(true);
-            expect(result[0][1]).toBe('unknown');
-            expect(result[1][1]).toContain('50 contributions');
+        test('should handle missing busiest day', () => {
+            expect(parseBusiestDay(null)[1]).toBe('unknown');
+        });
+    });
+
+    describe('parseTotals', () => {
+        const summary = (total) => ({
+            total, start: '2026-01-01', end: '2026-01-05'
         });
 
-        test('should handle summary without total', () => {
-            const summary = {
-                busiestDay: {
-                    date: '2026-01-05',
-                    count: 15
-                }
-            };
-            const result = parseSummary(summary);
-            expect(Array.isArray(result)).toBe(true);
-            expect(result[1][1]).toBe('unknown');
+        test('should format three periods with date ranges', () => {
+            const result = parseTotals({
+                lastYear: summary(100),
+                thisYear: summary(50),
+                allTime: summary(0)
+            }, '2026');
+            expect(result.map(([label]) => label)).toEqual([
+                '- Contributions, last year',
+                '- Contributions, 2026',
+                '- Contributions, all time'
+            ]);
+            expect(result[0][1]).toContain('100 (2026-01-01 - 2026-01-05)');
+            expect(result[2][1]).toContain('0 (2026-01-01 - 2026-01-05)');
         });
 
-        test('should handle empty summary', () => {
-            const summary = {};
-            const result = parseSummary(summary);
-            expect(Array.isArray(result)).toBe(true);
-            expect(result[0][1]).toBe('unknown');
-            expect(result[1][1]).toBe('unknown');
+        test('should handle missing totals', () => {
+            const result = parseTotals();
+            expect(result.map(([, value]) => value))
+                .toEqual(['unknown', 'unknown', 'unknown']);
         });
     });
 });

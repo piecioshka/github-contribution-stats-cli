@@ -46,27 +46,36 @@ function parseCurrentStreak(streak) {
 
 function parseLongestStreak(streak) {
     return [
-        '- Longest streak',
+        '- Longest streak (all time)',
         (!streak.unmeasurable)
             ? colors.magenta(`${streak.days} days ${parseRange(streak)}`)
             : '<unmeasurable>'
     ];
 }
 
-function parseSummary(summary) {
+function parseBusiestDay(busiestDay) {
     return [
-        [
-            '- Busiest day',
-            summary.busiestDay
-                ? colors.red(`${summary.busiestDay.count} contributions (${summary.busiestDay.date})`)
-                : 'unknown'
-        ],
-        [
-            '- Total contributions',
-            summary.total
-                ? colors.yellow(`${summary.total} contributions`)
-                : 'unknown'
-        ]
+        '- Busiest day (all time)',
+        busiestDay
+            ? colors.red(`${busiestDay.count} contributions (${busiestDay.date})`)
+            : 'unknown'
+    ];
+}
+
+function parseTotal(label, summary) {
+    return [
+        `- Contributions, ${label}`,
+        summary && summary.start
+            ? colors.yellow(`${summary.total} ${parseRange(summary)}`)
+            : 'unknown'
+    ];
+}
+
+function parseTotals(totals = {}, year = '') {
+    return [
+        parseTotal('last year', totals.lastYear),
+        parseTotal(year || 'this year', totals.thisYear),
+        parseTotal('all time', totals.allTime)
     ];
 }
 
@@ -74,5 +83,6 @@ module.exports = {
     parseContributions,
     parseCurrentStreak,
     parseLongestStreak,
-    parseSummary
+    parseBusiestDay,
+    parseTotals
 };

@@ -6,7 +6,7 @@ module.exports = {
         // browser: true,
         node: true,
         commonjs: true,
-        es6: true,
+        es2022: true,
         // amd: true,
         mocha: true,
         // jasmine: true,
@@ -28,8 +28,7 @@ module.exports = {
     },
 
     parserOptions: {
-        // Support syntax ES2018
-        ecmaVersion: 2018,
+        ecmaVersion: 2022,
 
         // Support syntax ES2015 Import/Export
         sourceType: 'module'
